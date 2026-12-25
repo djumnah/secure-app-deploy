@@ -11,3 +11,4 @@
     - fail2ban
     - auditd
     - app
+    - deploy

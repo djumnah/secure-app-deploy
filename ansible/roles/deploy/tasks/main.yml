@@ -1,0 +1,53 @@
+---
+- name: Install Git and jq
+  ansible.builtin.package:
+    name:
+      - git
+      - jq
+    state: present
+
+- name: Create the deploy state directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - /var/lib/secure-app-deploy
+    - /var/lib/secure-app-deploy/dumps
+
+- name: Clone the project once, the deploy script updates it later
+  ansible.builtin.git:
+    repo: "https://github.com/{{ deploy_repo }}.git"
+    dest: /opt/secure-app-deploy
+    version: main
+    update: false
+
+- name: Install the deploy script
+  ansible.builtin.template:
+    src: deploy-app.sh.j2
+    dest: /usr/local/sbin/deploy-app
+    owner: root
+    group: root
+    mode: "0755"
+    validate: bash -n %s
+
+- name: Install the deploy service and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - deploy-app.service
+    - deploy-app.timer
+  notify: Restart deploy timer
+
+- name: Start the deploy timer
+  ansible.builtin.systemd_service:
+    name: deploy-app.timer
+    state: started
+    enabled: true
+    daemon_reload: true

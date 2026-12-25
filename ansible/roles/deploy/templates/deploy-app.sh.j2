@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# deploys the newest commit on main if it passed CI, and rolls back if the app isn't healthy
+set -euo pipefail
+
+repo="{{ deploy_repo }}"
+api="https://api.github.com"
+dir=/opt/secure-app-deploy
+state=/var/lib/secure-app-deploy
+env_file=/etc/secure-app-deploy/app.env
+site=$(sed -n 's/^SITE_ADDRESS=//p' "$env_file")
+
+compose() {
+  docker compose --env-file "$env_file" -f "$dir/app/compose.yml" "$@"
+}
+
+checkout() {
+  git -C "$dir" checkout --quiet --force --detach "$1"
+}
+
+healthy() {
+  for _ in {1..10}; do
+    if curl -fsk --max-time 5 --resolve "$site:443:127.0.0.1" -o /dev/null "https://$site/healthcheck"; then
+      return 0
+    fi
+    sleep 3
+  done
+  return 1
+}
+
+start() {
+  compose up -d --wait --wait-timeout 180 --remove-orphans --quiet-pull &&
+    compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile &&
+    healthy
+}
+
+exec 9>"$state/lock"
+flock --nonblock 9 || exit 0
+
+git -C "$dir" fetch --quiet origin main
+new=$(git -C "$dir" rev-parse origin/main)
+old=$(cat "$state/deployed" 2>/dev/null || true)
+failed=$(cat "$state/failed" 2>/dev/null || true)
+
+if [ "$new" = "$old" ] || [ "$new" = "$failed" ]; then
+  exit 0
+fi
+
+ci=$(curl -fsS --max-time 20 \
+  "$api/repos/$repo/actions/workflows/ci.yml/runs?head_sha=$new&branch=main&event=push" |
+  jq -r --arg sha "$new" 'first(.workflow_runs[] | select(.head_sha == $sha)) | "\(.status) \(.conclusion)"')
+
+case "$ci" in
+  "completed success") ;;
+  completed*) echo "${new:0:7}: CI did not pass, not deploying"; exit 0 ;;
+  *) echo "${new:0:7}: waiting for CI"; exit 0 ;;
+esac
+
+# nothing to restart if the app itself didn't change
+if [ -n "$old" ] && git -C "$dir" diff --quiet "$old" "$new" -- app; then
+  checkout "$new"
+  echo "$new" > "$state/deployed"
+  echo "${new:0:7}: no app changes"
+  exit 0
+fi
+
+checkout "$new"
+if ! compose config --quiet; then
+  echo "$new" > "$state/failed"
+  echo "${new:0:7}: broken compose.yml, keeping the running version"
+  if [ -n "$old" ]; then checkout "$old"; fi
+  exit 1
+fi
+if ! compose pull --quiet; then
+  echo "${new:0:7}: could not download images, will try again"
+  if [ -n "$old" ]; then checkout "$old"; fi
+  exit 1
+fi
+
+if [ -n "$(compose ps --quiet --status running db)" ]; then
+  echo "${new:0:7}: saving the database first"
+  dump="$state/dumps/$(date +%Y%m%d-%H%M%S)-before-${new:0:7}.dump"
+  compose exec -T db pg_dump -U miniflux -Fc miniflux > "$dump.part"
+  mv "$dump.part" "$dump"
+  find "$state/dumps" -name '*.dump' | sort -r | tail -n +6 | xargs -r rm --
+fi
+
+echo "${new:0:7}: deploying"
+if start; then
+  echo "$new" > "$state/deployed"
+  echo "${new:0:7}: deployed and healthy"
+  exit 0
+fi
+
+echo "$new" > "$state/failed"
+if [ -z "$old" ]; then
+  echo "${new:0:7}: unhealthy, and there is no earlier version to go back to"
+  exit 1
+fi
+
+echo "${new:0:7}: unhealthy, going back to ${old:0:7}"
+checkout "$old"
+if start; then
+  echo "${old:0:7}: running again after rollback"
+else
+  echo "${old:0:7}: ROLLBACK FAILED, needs a person"
+fi
+exit 1
