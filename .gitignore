@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+.vault_pass*
+*.key
+*.pem
+
+# local only
+ansible/inventory/hosts.yml
+lab/user-data
+
+# database dumps
+backups/
+*.dump
+*.sql
+*.sql.gz
