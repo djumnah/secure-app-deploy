@@ -1,0 +1,5 @@
+---
+# auditd refuses a normal restart, so load the rules into the kernel
+- name: Load audit rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true

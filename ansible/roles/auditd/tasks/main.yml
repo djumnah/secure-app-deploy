@@ -1,0 +1,35 @@
+---
+- name: Install the audit tools
+  ansible.builtin.package:
+    name: audit
+    state: present
+
+- name: Start auditd
+  ansible.builtin.systemd_service:
+    name: auditd
+    state: started
+    enabled: true
+
+- name: Install the audit rules
+  ansible.builtin.template:
+    src: hardening.rules.j2
+    dest: /etc/audit/rules.d/50-hardening.rules
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Load audit rules
+
+- name: Apply pending changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Read the active audit rules
+  ansible.builtin.command: auditctl -l
+  register: auditd_active
+  changed_when: false
+
+- name: Confirm the rules are loaded
+  ansible.builtin.assert:
+    that:
+      - "'identity' in auditd_active.stdout"
+      - "'root_commands' in auditd_active.stdout"
+    quiet: true

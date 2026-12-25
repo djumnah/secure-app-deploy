@@ -1,0 +1,24 @@
+# users and groups
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+
+# who can become root
+-w /etc/sudoers -p wa -k sudo_rules
+-w /etc/sudoers.d -p wa -k sudo_rules
+
+# how people get in
+-w /etc/ssh/sshd_config -p wa -k ssh_access
+-w /etc/ssh/sshd_config.d -p wa -k ssh_access
+-w /home/{{ ansible_user }}/.ssh -p wa -k ssh_access
+
+# security settings and services
+-w /etc/firewalld -p wa -k security_config
+-w /etc/fail2ban -p wa -k security_config
+-w /etc/audit -p wa -k security_config
+-w /etc/docker -p wa -k services
+-w /etc/systemd/system -p wa -k services
+
+# commands run as root by a logged-in person
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_commands

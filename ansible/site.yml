@@ -7,3 +7,4 @@
     - firewall
     - updates
     - fail2ban
+    - auditd
