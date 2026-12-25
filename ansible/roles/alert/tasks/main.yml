@@ -1,0 +1,45 @@
+---
+- name: Create the alert state directory
+  ansible.builtin.file:
+    path: /var/lib/secure-app-alert
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the webhook address
+  ansible.builtin.copy:
+    content: "{{ vault_alert_webhook }}\n"
+    dest: /etc/secure-app-deploy/webhook
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Install the check script
+  ansible.builtin.copy:
+    src: check-app.sh
+    dest: /usr/local/sbin/check-app
+    owner: root
+    group: root
+    mode: "0755"
+    validate: bash -n %s
+
+- name: Install the check service and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - check-app.service
+    - check-app.timer
+  notify: Restart check timer
+
+- name: Start the check timer
+  ansible.builtin.systemd_service:
+    name: check-app.timer
+    state: started
+    enabled: true
+    daemon_reload: true

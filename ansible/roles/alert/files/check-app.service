@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the app and alert when it goes down or comes back
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/check-app

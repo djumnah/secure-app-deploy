@@ -1,3 +1,4 @@
 ---
 vault_postgres_password: change-me
 vault_admin_password: change-me
+vault_alert_webhook: https://ntfy.sh/change-me
