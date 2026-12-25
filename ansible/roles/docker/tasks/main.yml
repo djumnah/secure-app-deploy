@@ -1,0 +1,63 @@
+---
+- name: Trust Docker's signing key
+  ansible.builtin.rpm_key:
+    key: https://download.docker.com/linux/centos/gpg
+    fingerprint: 060A 61C5 1B55 8A7F 742B 77AA C52F EB6B 621E 9F35
+    state: present
+
+- name: Add Docker's repository
+  ansible.builtin.yum_repository:
+    name: docker-ce-stable
+    file: docker-ce
+    description: Docker CE Stable - $basearch
+    baseurl: https://download.docker.com/linux/centos/$releasever/$basearch/stable
+    gpgkey: https://download.docker.com/linux/centos/gpg
+    gpgcheck: true
+    enabled: true
+
+- name: Install Docker and Compose
+  ansible.builtin.package:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+
+- name: Create the Docker settings directory
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Turn on SELinux for containers and limit log size
+  ansible.builtin.copy:
+    src: daemon.json
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+    validate: dockerd --validate --config-file %s
+  notify: Restart Docker for new settings
+
+- name: Start Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Apply pending changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Read Docker's security options
+  ansible.builtin.command: docker info --format '{{ '{{' }}.SecurityOptions{{ '}}' }}'
+  register: docker_security
+  changed_when: false
+
+- name: Confirm SELinux confines containers
+  ansible.builtin.assert:
+    that: "'name=selinux' in docker_security.stdout"
+    quiet: true

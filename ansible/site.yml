@@ -4,6 +4,7 @@
   become: true
   roles:
     - baseline
+    - docker
     - ssh
     - firewall
     - updates
