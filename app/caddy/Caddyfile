@@ -7,5 +7,5 @@
 {$SITE_ADDRESS} {
 	tls internal
 	encode zstd gzip
-	reverse_proxy miniflux:9999
+	reverse_proxy miniflux:8080
 }
