@@ -1,0 +1,39 @@
+---
+- name: Set the hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Let the server find its own name without DNS
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ inventory_hostname }}"
+
+- name: Create the core dump settings directory
+  ansible.builtin.file:
+    path: /etc/systemd/coredump.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Turn off core dumps and unused network protocols
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: limits.conf, dest: /etc/security/limits.d/90-hardening.conf }
+    - { src: coredump.conf, dest: /etc/systemd/coredump.conf.d/90-hardening.conf }
+    - { src: modprobe.conf, dest: /etc/modprobe.d/90-hardening.conf }
+
+- name: Set kernel security options
+  ansible.builtin.copy:
+    src: sysctl.conf
+    dest: /etc/sysctl.d/90-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Load kernel options

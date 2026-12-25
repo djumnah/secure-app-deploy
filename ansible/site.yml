@@ -3,6 +3,7 @@
   hosts: app
   become: true
   roles:
+    - baseline
     - ssh
     - firewall
     - updates
