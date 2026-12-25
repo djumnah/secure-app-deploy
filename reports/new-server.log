@@ -1,0 +1,227 @@
+$ git log --oneline -1
+43b3bf7 Add MIT license
+
+$ cat /etc/almalinux-release; rpm -q docker-ce firewalld
+AlmaLinux release 9.9 (Chartreuse Bobcat)
+package docker-ce is not installed
+package firewalld is not installed
+
+$ time ansible-playbook site.yml
+
+PLAY [Harden the app server] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [<server>]
+
+TASK [baseline : Set the hostname] *********************************************
+changed: [<server>]
+
+TASK [baseline : Let the server find its own name without DNS] *****************
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [<server>]
+
+TASK [baseline : Create the core dump settings directory] **********************
+changed: [<server>]
+
+TASK [baseline : Turn off core dumps and unused network protocols] *************
+changed: [<server>] => (item={'src': 'limits.conf', 'dest': '/etc/security/limits.d/90-hardening.conf'})
+changed: [<server>] => (item={'src': 'coredump.conf', 'dest': '/etc/systemd/coredump.conf.d/90-hardening.conf'})
+changed: [<server>] => (item={'src': 'modprobe.conf', 'dest': '/etc/modprobe.d/90-hardening.conf'})
+
+TASK [baseline : Set kernel security options] **********************************
+changed: [<server>]
+
+TASK [docker : Trust Docker's signing key] *************************************
+changed: [<server>]
+
+TASK [docker : Add Docker's repository] ****************************************
+changed: [<server>]
+
+TASK [docker : Install Docker and Compose] *************************************
+changed: [<server>]
+
+TASK [docker : Create the Docker settings directory] ***************************
+ok: [<server>]
+
+TASK [docker : Turn on SELinux for containers and limit log size] **************
+changed: [<server>]
+
+TASK [docker : Start Docker] ***************************************************
+changed: [<server>]
+
+TASK [docker : Apply pending changes now] **************************************
+
+RUNNING HANDLER [baseline : Load kernel options] *******************************
+changed: [<server>]
+
+RUNNING HANDLER [docker : Restart Docker for new settings] *********************
+changed: [<server>]
+
+TASK [docker : Read Docker's security options] *********************************
+ok: [<server>]
+
+TASK [docker : Confirm SELinux confines containers] ****************************
+ok: [<server>]
+
+TASK [ssh : Install SSH hardening settings] ************************************
+changed: [<server>]
+
+TASK [ssh : Read the effective SSH settings] ***********************************
+ok: [<server>]
+
+TASK [ssh : Confirm password and root login are off] ***************************
+ok: [<server>]
+
+TASK [firewall : Install firewalld] ********************************************
+changed: [<server>]
+
+TASK [firewall : Start firewalld] **********************************************
+changed: [<server>]
+
+TASK [firewall : Allow SSH] ****************************************************
+ok: [<server>]
+
+TASK [firewall : Close default services we don't use] **************************
+changed: [<server>] => (item=cockpit)
+changed: [<server>] => (item=dhcpv6-client)
+
+TASK [updates : Install dnf-automatic] *****************************************
+changed: [<server>]
+
+TASK [updates : Install only security updates, reboot only when needed] ********
+changed: [<server>]
+
+TASK [updates : Create the timer override directory] ***************************
+changed: [<server>]
+
+TASK [updates : Set the update time] *******************************************
+changed: [<server>]
+
+TASK [updates : Enable the update timer] ***************************************
+changed: [<server>]
+
+TASK [fail2ban : Enable the EPEL repository] ***********************************
+changed: [<server>]
+
+TASK [fail2ban : Install fail2ban] *********************************************
+changed: [<server>]
+
+TASK [fail2ban : Configure the SSH jail] ***************************************
+changed: [<server>]
+
+TASK [fail2ban : Start fail2ban] ***********************************************
+changed: [<server>]
+
+TASK [fail2ban : Apply pending changes now] ************************************
+
+RUNNING HANDLER [ssh : Reload sshd] ********************************************
+changed: [<server>]
+
+RUNNING HANDLER [firewall : Restart Docker] ************************************
+changed: [<server>]
+
+RUNNING HANDLER [updates : Restart update timer] *******************************
+changed: [<server>]
+
+RUNNING HANDLER [fail2ban : Restart fail2ban] **********************************
+changed: [<server>]
+
+TASK [fail2ban : Confirm the SSH jail is running] ******************************
+ok: [<server>]
+
+TASK [auditd : Install the audit tools] ****************************************
+ok: [<server>]
+
+TASK [auditd : Start auditd] ***************************************************
+ok: [<server>]
+
+TASK [auditd : Install the audit rules] ****************************************
+changed: [<server>]
+
+TASK [auditd : Apply pending changes now] **************************************
+
+RUNNING HANDLER [auditd : Load audit rules] ************************************
+changed: [<server>]
+
+TASK [auditd : Read the active audit rules] ************************************
+ok: [<server>]
+
+TASK [auditd : Confirm the rules are loaded] ***********************************
+ok: [<server>]
+
+TASK [app : Create the app settings directory] *********************************
+changed: [<server>]
+
+TASK [app : Write the app settings and passwords] ******************************
+changed: [<server>]
+
+TASK [deploy : Install Git and jq] *********************************************
+changed: [<server>]
+
+TASK [deploy : Create the deploy state directories] ****************************
+changed: [<server>] => (item=/var/lib/secure-app-deploy)
+changed: [<server>] => (item=/var/lib/secure-app-deploy/dumps)
+
+TASK [deploy : Clone the project once, the deploy script updates it later] *****
+changed: [<server>]
+
+TASK [deploy : Install the deploy script] **************************************
+changed: [<server>]
+
+TASK [deploy : Install the deploy service and timer] ***************************
+changed: [<server>] => (item=deploy-app.service)
+changed: [<server>] => (item=deploy-app.timer)
+
+TASK [deploy : Start the deploy timer] *****************************************
+changed: [<server>]
+
+TASK [backup : Create the backup directory] ************************************
+changed: [<server>]
+
+TASK [backup : Install the backup and restore scripts] *************************
+changed: [<server>] => (item=backup-db)
+changed: [<server>] => (item=restore-db)
+
+TASK [backup : Install the backup service and timer] ***************************
+changed: [<server>] => (item=backup-db.service)
+changed: [<server>] => (item=backup-db.timer)
+
+TASK [backup : Start the backup timer] *****************************************
+changed: [<server>]
+
+TASK [alert : Create the alert state directory] ********************************
+changed: [<server>]
+
+TASK [alert : Write the webhook address] ***************************************
+changed: [<server>]
+
+TASK [alert : Install the check script] ****************************************
+changed: [<server>]
+
+TASK [alert : Install the check service and timer] *****************************
+changed: [<server>] => (item=check-app.service)
+changed: [<server>] => (item=check-app.timer)
+
+TASK [alert : Start the check timer] *******************************************
+changed: [<server>]
+
+RUNNING HANDLER [deploy : Restart deploy timer] ********************************
+changed: [<server>]
+
+RUNNING HANDLER [backup : Restart backup timer] ********************************
+changed: [<server>]
+
+RUNNING HANDLER [alert : Restart check timer] **********************************
+changed: [<server>]
+
+PLAY RECAP *********************************************************************
+<server>                : ok=63   changed=51   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+real	3m55.578s
+user	0m18.546s
+sys	0m5.041s
+
+$ sudo systemctl start deploy-app; sudo journalctl -u deploy-app --no-pager --no-hostname --utc -o short-iso | grep -E "[0-9a-f]{7}: "
+2026-12-25T18:01:45+0000 deploy-app[12746]: 43b3bf7: deploying
+2026-12-25T18:01:58+0000 deploy-app[12746]: 43b3bf7: deployed and healthy

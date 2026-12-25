@@ -1,0 +1,52 @@
+
+$ sudo docker exec miniflux-db-1 psql -U miniflux -c "select (select count(*) from feeds) as feeds, count(*) as articles, md5(string_agg(title || url, ',' order by id)) as checksum from entries"
+ feeds | articles |             checksum             
+-------+----------+----------------------------------
+     1 |      112 | 37af68a62f194797f79936fef366e8aa
+(1 row)
+
+
+$ sudo /usr/local/sbin/backup-db
+saved miniflux-20261225-180206.dump (220K)
+
+$ sudo docker exec miniflux-db-1 psql -U miniflux -c 'delete from feeds'
+DELETE 1
+
+$ sudo docker exec miniflux-db-1 psql -U miniflux -c "select (select count(*) from feeds) as feeds, count(*) as articles, md5(string_agg(title || url, ',' order by id)) as checksum from entries"
+ feeds | articles | checksum 
+-------+----------+----------
+     0 |        0 | 
+(1 row)
+
+
+$ time (echo restore | sudo /usr/local/sbin/restore-db latest)
+This replaces the current data with miniflux-20261225-180206.dump.
+1/3 saving the current data first
+saved before-restore-20261225-180207.dump (52K)
+2/3 loading the backup next to the live database
+NOTICE:  database "miniflux_restore" does not exist, skipping
+3/3 switching over
+ Container miniflux-miniflux-1 Stopping 
+ Container miniflux-miniflux-1 Stopped 
+NOTICE:  database "miniflux_old" does not exist, skipping
+ Container miniflux-db-1 Running 
+ Container miniflux-db-1 Waiting 
+ Container miniflux-db-1 Healthy 
+ Container miniflux-miniflux-1 Starting 
+ Container miniflux-miniflux-1 Started 
+ Container miniflux-db-1 Waiting 
+ Container miniflux-miniflux-1 Waiting 
+ Container miniflux-db-1 Healthy 
+ Container miniflux-miniflux-1 Healthy 
+restored miniflux-20261225-180206.dump
+
+real	0m7.243s
+user	0m0.491s
+sys	0m0.171s
+
+$ sudo docker exec miniflux-db-1 psql -U miniflux -c "select (select count(*) from feeds) as feeds, count(*) as articles, md5(string_agg(title || url, ',' order by id)) as checksum from entries"
+ feeds | articles |             checksum             
+-------+----------+----------------------------------
+     1 |      112 | 37af68a62f194797f79936fef366e8aa
+(1 row)
+

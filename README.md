@@ -2,9 +2,13 @@
 
 [![CI](https://github.com/djumnah/secure-app-deploy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/djumnah/secure-app-deploy/actions/workflows/ci.yml)
 
-Ansible project that turns a fresh AlmaLinux 9 server into a hardened Docker host with automatic deploys, rollback, tested backups and alerts.
+I set up your app on one secure server. Updates are checked before they go live and undone if they break the site. Your data is backed up every day, and I've tested the restore. If the site goes down, you get a message.
 
-It's built for small teams that run an app on a single server and want to know what's on it, ship updates without breaking the site, and be sure their backups work. [Miniflux](https://miniflux.app), an open-source feed reader, is the example app.
+This Ansible project turns a fresh AlmaLinux 9 server into a hardened Docker host with automatic deploys, rollback, tested backups and alerts.
+
+It's built for small teams that run an app on a single server. [Miniflux](https://miniflux.app), an open-source feed reader, is the example app.
+
+![Miniflux running on the server, with test data](docs/miniflux.png)
 
 ## Architecture
 
@@ -45,15 +49,16 @@ flowchart LR
 
 ## Tested
 
-| Scenario | Result |
-|---|---|
-| [Lynis](https://cisofy.com/lynis/) audit, before and after hardening | [68](reports/lynis-before.txt) → [80](reports/lynis-after.txt) |
-| Commit that fails CI | [Not deployed](https://github.com/djumnah/secure-app-deploy/commit/ec3ba16) |
-| Commit that passes CI but breaks the site | [Rolled back](https://github.com/djumnah/secure-app-deploy/commit/b1c31a0) after 30 seconds of errors |
-| All data deleted, then restored from backup | 112 of 112 articles, same checksum, 9 seconds |
-| New server built from this repository | 5 minutes, then the backup was restored on it |
+| Scenario | Result | Proof |
+|---|---|---|
+| [Lynis](https://cisofy.com/lynis/) security score | 68 before hardening, 80 after, still 80 with everything installed | [Before](reports/lynis-before.txt), [after](reports/lynis-after.txt), [full setup](reports/lynis-full-setup.txt) |
+| [Commit](https://github.com/djumnah/secure-app-deploy/commit/ec3ba16) that fails CI | Not deployed | [Log](reports/blocked-commit.log) |
+| [Commit](https://github.com/djumnah/secure-app-deploy/commit/b1c31a0) that passes CI but breaks the site | Rolled back after about 30 seconds of errors | [Log](reports/rollback.log) |
+| All feeds and articles deleted, then restored from a backup | 112 of 112 articles back, same checksum, 7 seconds | [Log](reports/restore.log) |
+| New server built from this repository | About 4 minutes, including the first deploy | [Log](reports/new-server.log) |
+| App taken down, then brought back | One alert when it went down, one when it was back | [Log](reports/alerts.log) |
 
-Measured on a KVM virtual machine with 2 vCPUs and 4 GB of RAM.
+The logs come from the test servers, with IP addresses, hostnames and the alert address removed. Measured on a KVM virtual machine with 2 vCPUs and 4 GB of RAM.
 
 ## Getting started
 
@@ -119,8 +124,9 @@ Run these on the server:
 ```text
 ansible/        playbook and one role per concern
 app/            Docker Compose file and Caddy config
+docs/           screenshot
 lab/            script to create a test VM
-reports/        Lynis results before and after hardening
+reports/        Lynis reports and test logs
 scripts/        Lynis scan, image scan, backup download
 ```
 

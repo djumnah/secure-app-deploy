@@ -1,0 +1,52 @@
+2026-12-25T16:58:59+0000 deploy-app[14845]: b1c31a0: waiting for CI
+2026-12-25T16:58:59+0000 systemd[1]: deploy-app.service: Deactivated successfully.
+2026-12-25T16:58:59+0000 systemd[1]: Finished Deploy the app if main has a new commit that passed CI.
+2026-12-25T16:59:15+0000 systemd[1]: Starting Deploy the app if main has a new commit that passed CI...
+2026-12-25T16:59:16+0000 deploy-app[14994]: b1c31a0: waiting for CI
+2026-12-25T16:59:16+0000 systemd[1]: deploy-app.service: Deactivated successfully.
+2026-12-25T16:59:16+0000 systemd[1]: Finished Deploy the app if main has a new commit that passed CI.
+2026-12-25T16:59:31+0000 systemd[1]: Starting Deploy the app if main has a new commit that passed CI...
+2026-12-25T16:59:33+0000 deploy-app[15170]: b1c31a0: waiting for CI
+2026-12-25T16:59:33+0000 systemd[1]: deploy-app.service: Deactivated successfully.
+2026-12-25T16:59:33+0000 systemd[1]: Finished Deploy the app if main has a new commit that passed CI.
+2026-12-25T16:59:48+0000 systemd[1]: Starting Deploy the app if main has a new commit that passed CI...
+2026-12-25T16:59:49+0000 deploy-app[15371]:  Image caddy:2.11.9-alpine Pulling
+2026-12-25T16:59:49+0000 deploy-app[15371]:  Image miniflux/miniflux:2.3.7 Pulling
+2026-12-25T16:59:49+0000 deploy-app[15371]:  Image postgres:18.7-alpine3.24 Pulling
+2026-12-25T16:59:52+0000 deploy-app[15371]:  Image miniflux/miniflux:2.3.7 Pulled
+2026-12-25T16:59:52+0000 deploy-app[15371]:  Image caddy:2.11.9-alpine Pulled
+2026-12-25T16:59:52+0000 deploy-app[15371]:  Image postgres:18.7-alpine3.24 Pulled
+2026-12-25T16:59:52+0000 deploy-app[15317]: b1c31a0: saving the database first
+2026-12-25T16:59:52+0000 deploy-app[15317]: b1c31a0: deploying
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-miniflux-1 Running
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-db-1 Running
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-caddy-1 Running
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-db-1 Waiting
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-db-1 Healthy
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-miniflux-1 Waiting
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-miniflux-1 Healthy
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-db-1 Waiting
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-caddy-1 Waiting
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-miniflux-1 Waiting
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-miniflux-1 Healthy
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-caddy-1 Healthy
+2026-12-25T16:59:53+0000 deploy-app[15482]:  Container miniflux-db-1 Healthy
+2026-12-25T16:59:53+0000 deploy-app[15502]: {"level":"info","ts":1798217993.709189,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+2026-12-25T16:59:53+0000 deploy-app[15502]: {"level":"info","ts":1798217993.7097447,"msg":"adapted config to JSON","adapter":"caddyfile"}
+2026-12-25T17:00:23+0000 deploy-app[15317]: b1c31a0: unhealthy, going back to c102036
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-caddy-1 Running
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-miniflux-1 Running
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-db-1 Running
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-db-1 Waiting
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-db-1 Healthy
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-miniflux-1 Waiting
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-miniflux-1 Healthy
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-miniflux-1 Waiting
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-db-1 Waiting
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-caddy-1 Waiting
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-db-1 Healthy
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-miniflux-1 Healthy
+2026-12-25T17:00:24+0000 deploy-app[15697]:  Container miniflux-caddy-1 Healthy
+2026-12-25T17:00:24+0000 deploy-app[15718]: {"level":"info","ts":1798218024.6288056,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+2026-12-25T17:00:24+0000 deploy-app[15718]: {"level":"info","ts":1798218024.629661,"msg":"adapted config to JSON","adapter":"caddyfile"}
+2026-12-25T17:00:24+0000 deploy-app[15317]: c102036: running again after rollback

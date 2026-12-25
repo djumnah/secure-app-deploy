@@ -1,0 +1,4 @@
+2026-12-25T16:57:58+0000 deploy-app[14238]: ec3ba16: waiting for CI
+2026-12-25T16:58:14+0000 deploy-app[14392]: ec3ba16: waiting for CI
+2026-12-25T16:58:31+0000 deploy-app[14563]: ec3ba16: waiting for CI
+2026-12-25T16:58:48+0000 deploy-app[14720]: ec3ba16: CI did not pass, not deploying
