@@ -1,0 +1,6 @@
+---
+# Docker registers its networks with firewalld when it starts
+- name: Restart Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: restarted
