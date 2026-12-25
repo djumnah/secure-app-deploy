@@ -1,0 +1,39 @@
+---
+- name: Create the backup directory
+  ansible.builtin.file:
+    path: /var/backups/secure-app-deploy
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Install the backup and restore scripts
+  ansible.builtin.copy:
+    src: "{{ item }}.sh"
+    dest: "/usr/local/sbin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+    validate: bash -n %s
+  loop:
+    - backup-db
+    - restore-db
+
+- name: Install the backup service and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - backup-db.service
+    - backup-db.timer
+  notify: Restart backup timer
+
+- name: Start the backup timer
+  ansible.builtin.systemd_service:
+    name: backup-db.timer
+    state: started
+    enabled: true
+    daemon_reload: true

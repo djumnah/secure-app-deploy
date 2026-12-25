@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the app database
+After=docker.service
+StartLimitIntervalSec=15min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/backup-db
+Restart=on-failure
+RestartSec=60

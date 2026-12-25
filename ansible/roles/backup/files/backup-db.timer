@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the app database every day, one hour before the system updates
+
+[Timer]
+OnCalendar=*-*-* 21:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
