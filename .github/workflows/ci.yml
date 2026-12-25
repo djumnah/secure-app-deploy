@@ -1,0 +1,67 @@
+---
+name: CI
+
+on:
+  push:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install linters
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Check YAML
+        run: yamllint --strict .
+      - name: Check Ansible
+        run: ansible-lint
+        working-directory: ansible
+
+  secrets:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: 2.0.3
+      SHA256: 08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Betterleaks
+        run: |
+          curl -fsSL -o /tmp/betterleaks.tar.gz \
+            "https://github.com/betterleaks/betterleaks/releases/download/v${VERSION}/betterleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  /tmp/betterleaks.tar.gz" | sha256sum -c
+          tar xzf /tmp/betterleaks.tar.gz -C /tmp betterleaks
+      - name: Scan the full history for secrets
+        run: /tmp/betterleaks git . -c .betterleaks.toml --no-banner --redact
+
+  images:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: 0.77.0
+      SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Trivy
+        run: |
+          curl -fsSL -o /tmp/trivy.tar.gz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "${SHA256}  /tmp/trivy.tar.gz" | sha256sum -c
+          tar xzf /tmp/trivy.tar.gz -C /tmp trivy
+      - name: Scan every image in the Compose file
+        run: TRIVY=/tmp/trivy scripts/scan-images.sh
