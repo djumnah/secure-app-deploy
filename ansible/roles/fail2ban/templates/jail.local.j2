@@ -1,0 +1,11 @@
+[DEFAULT]
+ignoreip = {{ (['127.0.0.1/8', '::1'] + fail2ban_ignore_ips) | join(' ') }}
+banaction = firewallcmd-rich-rules
+
+[sshd]
+enabled = true
+backend = systemd
+mode = aggressive
+maxretry = 5
+findtime = 10m
+bantime = {{ fail2ban_bantime }}

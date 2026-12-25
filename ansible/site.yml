@@ -6,3 +6,4 @@
     - ssh
     - firewall
     - updates
+    - fail2ban

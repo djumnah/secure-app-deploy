@@ -1,0 +1,3 @@
+---
+fail2ban_bantime: 1h
+fail2ban_ignore_ips: []
