@@ -143,3 +143,7 @@ scripts/        Lynis scan, image scan, backup download
 ## Author
 
 Doshant Jumnah, DevOps engineer · [GitHub](https://github.com/djumnah)
+
+## License
+
+[MIT](LICENSE)
