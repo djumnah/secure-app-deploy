@@ -15,3 +15,6 @@ backups/
 *.dump
 *.sql
 *.sql.gz
+
+# full scan output has hostnames and IPs
+reports/full/
