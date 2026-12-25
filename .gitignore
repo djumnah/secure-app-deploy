@@ -20,3 +20,6 @@ backups/
 reports/full/
 
 .venv/
+
+# encrypted, but this repo is public
+ansible/inventory/group_vars/

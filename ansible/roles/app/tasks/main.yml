@@ -1,0 +1,17 @@
+---
+- name: Create the app settings directory
+  ansible.builtin.file:
+    path: /etc/secure-app-deploy
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the app settings and passwords
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/secure-app-deploy/app.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true

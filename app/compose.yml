@@ -10,7 +10,7 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - ./caddy:/etc/caddy:ro,Z
       - caddy_data:/data
       - caddy_config:/config
     networks: [frontend]
